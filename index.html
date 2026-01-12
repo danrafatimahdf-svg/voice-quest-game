@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voice Quest: The Lost Kingdom</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Trebuchet MS", Arial;
+      background: linear-gradient(#1d2671, #c33764);
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    .game-box {
+      background: rgba(0,0,0,0.4);
+      border-radius: 16px;
+      padding: 25px;
+      max-width: 420px;
+      margin: 40px auto;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    button {
+      background: gold;
+      color: black;
+      border: none;
+      padding: 14px 22px;
+      font-size: 18px;
+      border-radius: 10px;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ffd700;
+    }
+
+    #message {
+      font-size: 20px;
+      margin-top: 15px;
+    }
+
+    #score {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .story {
+      font-style: italic;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎤 Voice Quest</h1>
+<p class="story">Restore the lost voice magic of the kingdom.</p>
+
+<div class="game-box">
+  <h2 id="area">🌳 Forest Gate</h2>
+  <p id="prompt">Say the magic word: <b>apple</b></p>
+
+  <button onclick="startGame()">🎙 Speak the Spell</button>
+
+  <p id="message"></p>
+  <p id="score">⭐ Score: 0</p>
+</div>
+
+<script>
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = "en-US";
+
+const levels = [
+  { area: "🌳 Forest Gate", word: "apple" },
+  { area: "🌊 River Bridge", word: "banana" },
+  { area: "🏘️ Village", word: "i like apples" },
+  { area: "🏰 Castle Gate", word: "my favorite fruit is apple" },
+  { area: "👑 Throne Room", word: "" }
+];
+
+let level = 0;
+let score = 0;
+
+function startGame() {
+  recognition.start();
+}
+
+recognition.onresult = function(event) {
+  const spoken = event.results[0][0].transcript.toLowerCase();
+  const expected = levels[level].word;
+
+  if (expected === "" || spoken.includes(expected)) {
+    score += 20;
+    document.getElementById("message").innerHTML = "✨ Spell successful! Gate unlocked!";
+    level++;
+
+    if (level < levels.length) {
+      document.getElementById("area").innerHTML = levels[level].area;
+      document.getElementById("prompt").innerHTML =
+        expected === "" ?
+        "Speak freely to restore the final magic!" :
+        "Say the magic phrase: <b>" + levels[level].word + "</b>";
+    } else {
+      document.getElementById("area").innerHTML = "🏆 Kingdom Restored";
+      document.getElementById("prompt").innerHTML = "You saved the kingdom!";
+      document.getElementById("message").innerHTML = "🎉 Quest Complete!";
+    }
+  } else {
+    document.getElementById("message").innerHTML = "❌ The spell failed. Try again!";
+  }
+
+  document.getElementById("score").innerHTML = "⭐ Score: " + score;
+};
+</script>
+
+</body>
+</html>
